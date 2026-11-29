@@ -39,20 +39,20 @@ Input and output file names must match the table below. Run the steps in order.
 
 ## Workflow
 
-Input and output file names must match the tables below. Run the steps in order.
+Run the steps in order. File names must match the commands in each step.
 
-| Step | Tool / script | Input | Output |
-|---|---|---|---|
-| 1 | Foldseek `structureto3didescriptor` | `pdbs/*.pdb` | `3di_dumps/*.dump` |
-| 2 | `cat` | `3di_dumps/*.dump` | `all_3di.tsv` |
-| 3 | `awk` | `all_3di.tsv` | `all_3di.fasta`, `all_aa.fasta` |
-| 4 | famsa3di | `all_3di.fasta` | `all_3di_famsa.fasta` |
-| 5 | trimAl (`-gt 0.35`) | `all_3di_famsa.fasta` | `all_3di_famsa_trim35.fasta` |
-| 6 | `aa_from_3di_alignment_nobiopy.py` | `all_aa.fasta`, `all_3di_famsa.fasta` | `all_AA_famsa.fasta` |
-| 7 | `build_mask_and_apply.py` | `all_3di_famsa.fasta`, `all_3di_famsa_trim35.fasta`, `all_AA_famsa.fasta` | `all_AA_famsa_trim35.fasta` |
-| 8 | IQ-TREE 2 (`-m TESTONLY`) | Each of the four alignments | `*.iqtree` (best-fit model) |
-| 9 | `aa_3di_comb_nobio.py` | `all_3di_famsa_trim35.fasta`, `all_AA_famsa_trim35.fasta` | `E_combined_trim35.fasta`, `E_combined_trim35_parts.nex` |
-| 10 | IQ-TREE 2 (`-p`, partitioned) | `E_combined_trim35.fasta`, `E_combined_trim35_parts.nex` | `E_partitions_trim35bb.treefile` |
+| Step | What it does | Main output |
+|---|---|---|
+| 1 | Convert structures to 3Di (Foldseek) | `3di_dumps/*.dump` |
+| 2 | Merge dumps (`cat`) | `all_3di.tsv` |
+| 3 | Extract 3Di and AA FASTA (`awk`) | `all_3di.fasta`, `all_aa.fasta` |
+| 4 | Align 3Di sequences (famsa3di) | `all_3di_famsa.fasta` |
+| 5 | Trim 3Di alignment (trimAl, `-gt 0.35`) | `all_3di_famsa_trim35.fasta` |
+| 6 | Project AA onto 3Di alignment | `all_AA_famsa.fasta` |
+| 7 | Apply 3Di trimming mask to AA | `all_AA_famsa_trim35.fasta` |
+| 8 | Select best-fit models (ModelFinder) | `*.iqtree` reports |
+| 9 | Combine 3Di and AA, write partition file | `E_combined_trim35.fasta`, `E_combined_trim35_parts.nex` |
+| 10 | Infer partitioned tree (IQ-TREE 2) | `E_partitions_trim35bb.treefile` |
 
 
 ## Commands
