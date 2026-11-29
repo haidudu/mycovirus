@@ -316,7 +316,7 @@ The final tree is the partitioned 3Di + AA maximum-likelihood tree from `E_trim3
 
 If you use this workflow, please cite:
 
-- Mifsud et al. (2024). [full reference to be added]
-- Puente-Lelievre et al. (2023). [full reference to be added]
-- Deorowicz et al. (2016). FAMSA: Fast and accurate multiple sequence alignment of large datasets. [full reference to be added]
-- Nguyen et al. (2015). IQ-TREE: A fast and effective stochastic algorithm for estimating maximum-likelihood phylogenies. *Molecular Biology and Evolution*.
+- Mifsud, J. C. O., Lytras, S., Oliver, M. R., Toon, K., Costa, V. A., Holmes, E. C., and Grove, J. 2024. Mapping glycoprotein structure reveals Flaviviridae evolutionary history. Nature.  
+- Puente-Lelievre, C., Malik, A. J., Douglas, J., Ascher, D., Baker, M., Allison, J., Poole, A., Lundin, D., Fullmer, M., Bouckert, R., Steinegger, M., and Matzke, N. 2023. Tertiary-interaction characters enable fast, model-based structural phylogenetics beyond the twilight zone. bioRxiv:2023.2012.2012.571181.  
+- Deorowicz, S., Debudaj-Grabysz, A., and Gudyś, A. 2016. FAMSA: Fast and accurate multiple sequence alignment of huge protein families. Sci Rep 6:33964.  
+
