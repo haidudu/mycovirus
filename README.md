@@ -18,7 +18,7 @@ The scripts require Python 3 and do not need Biopython.
 
 1. **Structure to 3Di.** Predicted full-length SsFlalV1C glycoprotein structures were converted to 3Di sequences with `structureto3didescriptor` in Foldseek. The per-structure outputs were merged into a single table, from which 3Di and AA FASTA files were extracted.
 2. **Structure-informed MSA.** The 3Di sequences were aligned with a modified FAMSA (Deorowicz et al. 2016; Puente-Lelievre et al. 2023). Each 3Di character represents the structural state of one residue, so the alignment reflects structural homology.
-3. **Trimming.** The 3Di MSA was trimmed with trimAl at a gap threshold of 35% (`-gt 0.35`), following Mifsud et al. (2024) and Puente-Lelievre et al. (2023).
+3. **Trimming.** The 3Di MSA was trimmed with trimAl at a gap threshold of 35% (`-gt 0.35`), following Mifsud et al. (2024).
 4. **AA mapping.** AA sequences were projected onto the 3Di alignment with `aa_from_3di_alignment_nobiopy.py`. The same trimming mask was then applied to the AA alignment with `build_mask_and_apply.py`. The AA alignment was not aligned independently. This yields four MSAs: full 3Di, trimmed 3Di, full AA, and trimmed AA.
 5. **Model selection.** The best-fit model for each alignment was selected with ModelFinder (`-m TESTONLY`) in IQ-TREE 2 (Nguyen et al. 2015). The candidate set included standard AA models (Blosum62, Dayhoff, DCMut, JTT, JTTDCMut, LG, Poisson, PMB, WAG), the EX-series and EHO models, and the custom 3Di model, with `-mfreq FU,F` and `-mrate E,G,R`.
 6. **Concatenation and partitioning.** The trimmed 3Di and AA alignments were concatenated into one dataset. Each partition was assigned its own best-fit model.
