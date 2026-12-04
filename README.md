@@ -308,6 +308,5 @@ The final six trees are finished  (all_AA_famsa_trim35.tree cost me 30+ hours)
 If you use this workflow, please cite:
 
 - Mifsud, J. C. O., Lytras, S., Oliver, M. R., Toon, K., Costa, V. A., Holmes, E. C., and Grove, J. 2024. Mapping glycoprotein structure reveals Flaviviridae evolutionary history. *Nature* 633:695-703.
-- Nguyen, L.-T., Schmidt, H. A., von Haeseler, A., and Minh, B. Q. 2015. IQ-TREE: a fast and effective stochastic algorithm for estimating maximum-likelihood phylogenies. *Mol Biol Evol* 32:268-274.
 - Puente-Lelievre, C., Malik, A. J., Douglas, J., Ascher, D., Baker, M., Allison, J., Poole, A., Lundin, D., Fullmer, M., Bouckert, R., Steinegger, M., and Matzke, N. 2023. Tertiary-interaction characters enable fast, model-based structural phylogenetics beyond the twilight zone. *bioRxiv* 2023.12.12.571181.
 - Deorowicz, S., Debudaj-Grabysz, A., and Gudyś, A. 2016. FAMSA: Fast and accurate multiple sequence alignment of huge protein families. *Sci Rep* 6:33964.
