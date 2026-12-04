@@ -1,6 +1,6 @@
 # mycovirus: Structure-guided phylogeny of the SsFlalV1 E protein
 
-This repository contains the scripts and workflow used to reconstruct the phylogeny of the E protein of Sclerotinia sclerotiorum flavi-like virus 1 (lineage C), using structure-informed 3Di alignments and amino acid (AA) alignments combined in a partitioned maximum-likelihood analysis.
+This repository contains the scripts and workflow used to reconstruct the phylogeny of the E protein of *Sclerotinia sclerotiorum* flavi-like virus 1 (lineage C), using structure-informed 3Di alignments and amino acid (AA) alignments combined in a partitioned maximum-likelihood analysis.
 
 ## Repository contents
 
@@ -10,6 +10,7 @@ This repository contains the scripts and workflow used to reconstruct the phylog
 | `build_mask_and_apply.py` | Infers the columns kept by trimAl from the full and trimmed 3Di alignments, and applies the same column mask to the AA alignment. |
 | `aa_3di_comb_nobio.py` | Concatenates trimmed 3Di and AA alignments and writes an IQ-TREE NEXUS partition file. |
 | `3DI/` | The 3Di substitution model file for IQ-TREE. Copy it into the working directory before running ModelFinder or tree inference. |
+| `pdbs.rar` | Archive of predicted SsFlalV1C E protein structures and structures from Mifsud et al. (2024). Extract it to `pdbs/` before Step 1. |
 
 The scripts require Python 3 and do not need Biopython.
 
@@ -21,9 +22,8 @@ The scripts require Python 3 and do not need Biopython.
 4. **AA mapping.** AA sequences were projected onto the 3Di alignment with `aa_from_3di_alignment_nobiopy.py`. The same trimming mask was then applied to the AA alignment with `build_mask_and_apply.py`. The AA alignment was not aligned independently. This yields four MSAs: full 3Di, trimmed 3Di, full AA, and trimmed AA.
 5. **Model selection.** The best-fit model for each alignment was selected with ModelFinder (`-m TESTONLY`) in IQ-TREE 2 (Nguyen et al. 2015). The candidate set included standard AA models (Blosum62, Dayhoff, DCMut, JTT, JTTDCMut, LG, Poisson, PMB, WAG), the EX-series and EHO models, and the custom 3Di model, with `-mfreq FU,F` and `-mrate E,G,R`.
 6. **Concatenation and partitioning.** The trimmed 3Di and AA alignments were concatenated into one dataset. Each partition was assigned its own best-fit model.
-7. **Tree inference.** The partitioned tree was inferred in IQ-TREE 2 with 1000 ultrafast bootstrap replicates (`-bb 1000`) and 1000 SH-aLRT replicates (`--alrt 1000`).
+7. **Tree inference.** The partitioned tree was inferred in IQ-TREE 2 with 1000 ultrafast bootstrap replicates and 1000 SH-aLRT replicates.
 8. **Model comparison.** Single-alignment trees were inferred separately for the 3Di and AA data. Partition-wise log-likelihoods (`-wpl`) were calculated to compare the combined partitioned model with the single-alignment models. The combined model fit significantly better, and single-alignment trees showed evidence of long-branch attraction (LBA), so the combined 3Di + AA partitioned tree was selected as the final result.
-
 
 ## Requirements
 
@@ -31,11 +31,7 @@ The scripts require Python 3 and do not need Biopython.
 - [Foldseek](https://github.com/steineggerlab/foldseek) (structure to 3Di conversion)
 - [FAMSA](https://github.com/refresh-bio/FAMSA) (modified version used for 3Di alignment, see Methods)
 - [trimAl](http://trimal.cgenomics.org/) (version 1.4 or later)
-- [IQ-TREE 2](http://www.iqtree.org/) (version 2.0.7)
-
-## Workflow
-
-Input and output file names must match the table below. Run the steps in order.
+- [IQ-TREE 2](http://www.iqtree.org/) (version 2.0.7 or later)
 
 ## Workflow
 
@@ -50,14 +46,15 @@ Run the steps in order. File names must match the commands in each step.
 | 5 | Trim 3Di alignment (trimAl, `-gt 0.35`) | `all_3di_famsa_trim35.fasta` |
 | 6 | Project AA onto 3Di alignment | `all_AA_famsa.fasta` |
 | 7 | Apply 3Di trimming mask to AA | `all_AA_famsa_trim35.fasta` |
-| 8 | Select best-fit models (ModelFinder) | `*.iqtree` reports |
+| 8 | Select best-fit models (ModelFinder) | `model/*.iqtree` reports |
 | 9 | Combine 3Di and AA, write partition file | `E_combined_trim35.fasta`, `E_combined_trim35_parts.nex` |
 | 10 | Infer partitioned tree (IQ-TREE 2) | `E_partitions_trim35bb.treefile` |
-
+| 11 | Infer single-alignment trees (optional, for comparison) | `all_*.treefile` |
+| 12 | Per-partition log-likelihoods on fixed trees (optional) | `gongxian/*_wpl.*` |
 
 ## Commands
 
-Placeholders in `<...>` are replaced with your own file names. The examples below use the file names from this project.
+Placeholders in `<...>` are replaced with your own file names. The examples use the file names from this project.
 
 ### Step 1: Foldseek 3Di conversion
 
@@ -163,6 +160,8 @@ python build_mask_and_apply.py \
 
 ### Step 8: Model selection (ModelFinder)
 
+Copy the `3DI/` model file into the working directory before running the 3Di analyses.
+
 General usage for an AA alignment:
 
 ```bash  
@@ -170,14 +169,14 @@ iqtree2 -s <aa_alignment.fasta> -st AA -m TESTONLY \
     -mset <model_list> -mfreq FU,F -mrate E,G,R -T <threads> --prefix <prefix>  
 ```
 
-General usage for a 3Di alignment (copy the 3Di model file from `3DI/` into the working directory first; do not use `-st AA`):
+General usage for a 3Di alignment (do not use `-st AA`):
 
 ```bash  
 iqtree2 -s <3di_alignment.fasta> -m TESTONLY \
     -mset <model_list> -mfreq FU,F -mrate E,G,R -T <threads> --prefix <prefix>  
 ```
 
-This project (the model list is the same for all four alignments; the AA runs add `-st AA`):
+This project (the model list is the same for all four alignments):
 
 ```bash  
 # AA alignments  
@@ -218,10 +217,10 @@ This project:
 
 ```bash  
 python aa_3di_comb_nobio.py --di all_3di_famsa_trim35.fasta \
-    --aa all_AA_famsa_trim35.fasta --out E_combined_trim35.fasta --iqtree-dir ./  
+    --aa all_AA_famsa_trim35.fasta --out E_combined_trim35.fasta --iqtree-dir model/  
 
 python aa_3di_comb_nobio.py --di all_3di_famsa.fasta \
-    --aa all_AA_famsa.fasta --out shiyan/E_combined_all.fasta --iqtree-dir ./  
+    --aa all_AA_famsa.fasta --out E_combined_all.fas --iqtree-dir model/  
 ```
 
 ### Step 10: Partitioned tree
@@ -229,40 +228,33 @@ python aa_3di_comb_nobio.py --di all_3di_famsa.fasta \
 General usage:
 
 ```bash  
-iqtree2 -s <combined.fasta> -p <parts.nex> -bb 1000 --alrt 1000 -T <threads> --prefix <prefix>  
+iqtree2 -s <combined.fasta> -p <parts.nex> -B 1000 --alrt 1000 -T AUTO --prefix <prefix>  
 ```
 
 This project:
 
 ```bash  
-iqtree2 -T 36 -s E_combined_trim35.fasta -p E_combined_trim35_parts.nex \
-    -bb 1000 --alrt 1000 --prefix E_partitions_trim35bb  
+iqtree2 -s E_combined_trim35.fasta -p E_combined_trim35_parts.nex \
+    -B 1000 --alrt 1000 -T AUTO --prefix E_partitions_trim35bb  
 
-iqtree2 -T 36 -s shiyan/E_combined_all.fasta -p shiyan/E_combined_all_parts.nex \
-    -bb 1000 --alrt 1000 --prefix E_combined_allbb  
+iqtree2 -s E_combined_all.fas -p E_combined_all_parts.nex \
+    -B 1000 --alrt 1000 -T AUTO --prefix E_combined_allbb  
 ```
 
 The second run uses the untrimmed alignment as a robustness check.
 
-### Step 11: Single-alignment trees
+### Step 11: Single-alignment trees (for comparison)
 
-General usage (`-st AA` only for AA alignments):
-
-```bash  
-iqtree2 -s <alignment.fasta> [-st AA] -m <best_fit_model> -bb 1000 --alrt 1000 -T <threads> --prefix <prefix>  
-```
-
-This project:
+These runs use the models already selected in Step 8. Run them in the directory containing the `3DI/` model file. The `-st AA` flag is used only for AA alignments.
 
 ```bash  
-iqtree2 -s all_3di_famsa_trim35.fasta -m 3DI+F+R6 \
-    -bb 1000 --alrt 1000 -T 18 --prefix all_3di_famsa_trim35  
+nohup iqtree2 -s ../all_AA_famsa.fasta -st AA -m EX_EHO+FU+R8 -bb 1000 --alrt 1000 -T 18 --prefix all_AA_famsa > all_AA_famsa.log 2>&1 &  
 
-iqtree2 -s all_AA_famsa_trim35.fasta -st AA -m EX_EHO+R6 \
-    -bb 1000 --alrt 1000 -T 18 --prefix all_AA_famsa_trim35  
+nohup iqtree2 -s ../all_3di_famsa.fasta -m 3DI+F+R7 -bb 1000 --alrt 1000 -T 18 --prefix all_3di_famsa > all_3di_famsa.log 2>&1 &  
 
-iqtree2 -s all_AA_famsa.fasta -st AA -m EX_EHO+R7 \
-    -bb 1000 --alrt 1000 -T 18 --prefix all_AA_famsa  
+nohup iqtree2 -s ../all_AA_famsa_trim35.fasta -st AA -m EX_EHO+FU+R8 -bb 1000 --alrt 1000 -T 18 --prefix all_AA_famsa_trim35 > all_AA_famsa_trim35.log 2>&1 &  
+
+nohup iqtree2 -s ../all_3di_famsa_trim35.fasta -m 3DI+F+R6 -bb 1000 --alrt 1000 -T 18 --prefix all_3di_famsa_trim35 > all_3di_famsa_trim35.log 2>&1 &  
 ```
 
 ### Step 12: Per-partition log-likelihoods on fixed trees
@@ -294,7 +286,7 @@ iqtree2 -nt 10 -s all_AA_famsa.fasta -z all_AA_famsa.treefile -n 0 -wpl \
 | Alignment | Best-fit model (BIC) |
 |---|---|
 | `all_AA_famsa.fasta` | EX_EHO+FU+R8 |
-| `AA_famsa_trim35.fasta` | EX_EHO+FU+R8 |
+| `all_AA_famsa_trim35.fasta` | EX_EHO+FU+R8 |
 | `all_3di_famsa.fasta` | 3DI+F+R7 |
 | `all_3di_famsa_trim35.fasta` | 3DI+F+R6 |
 
@@ -302,9 +294,8 @@ The complete model lists are available in the Zenodo repository of Mifsud et al.
 
 ## Results
 
-The final tree is the partitioned 3Di + AA maximum-likelihood tree from `E_trim35.treefile`. The full-alignment analyses (`all_*`) were used as robustness checks.
+The final six trees are finished  (all_AA_famsa_trim35.tree cost me 30+ hours)
 
-![E protein phylogeny of SsFlalV1C](figures/E_protein_tree.png)
 
 ## Notes
 
@@ -316,7 +307,7 @@ The final tree is the partitioned 3Di + AA maximum-likelihood tree from `E_trim3
 
 If you use this workflow, please cite:
 
-- Mifsud, J. C. O., Lytras, S., Oliver, M. R., Toon, K., Costa, V. A., Holmes, E. C., and Grove, J. 2024. Mapping glycoprotein structure reveals Flaviviridae evolutionary history. Nature.  
-- Puente-Lelievre, C., Malik, A. J., Douglas, J., Ascher, D., Baker, M., Allison, J., Poole, A., Lundin, D., Fullmer, M., Bouckert, R., Steinegger, M., and Matzke, N. 2023. Tertiary-interaction characters enable fast, model-based structural phylogenetics beyond the twilight zone. bioRxiv:2023.2012.2012.571181.  
-- Deorowicz, S., Debudaj-Grabysz, A., and Gudyś, A. 2016. FAMSA: Fast and accurate multiple sequence alignment of huge protein families. Sci Rep 6:33964.  
-
+- Mifsud, J. C. O., Lytras, S., Oliver, M. R., Toon, K., Costa, V. A., Holmes, E. C., and Grove, J. 2024. Mapping glycoprotein structure reveals Flaviviridae evolutionary history. *Nature* 633:695-703.
+- Nguyen, L.-T., Schmidt, H. A., von Haeseler, A., and Minh, B. Q. 2015. IQ-TREE: a fast and effective stochastic algorithm for estimating maximum-likelihood phylogenies. *Mol Biol Evol* 32:268-274.
+- Puente-Lelievre, C., Malik, A. J., Douglas, J., Ascher, D., Baker, M., Allison, J., Poole, A., Lundin, D., Fullmer, M., Bouckert, R., Steinegger, M., and Matzke, N. 2023. Tertiary-interaction characters enable fast, model-based structural phylogenetics beyond the twilight zone. *bioRxiv* 2023.12.12.571181.
+- Deorowicz, S., Debudaj-Grabysz, A., and Gudyś, A. 2016. FAMSA: Fast and accurate multiple sequence alignment of huge protein families. *Sci Rep* 6:33964.
