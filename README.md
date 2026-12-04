@@ -16,14 +16,16 @@ The scripts require Python 3 and do not need Biopython.
 
 ## Methods overview
 
+The overall workflow follows the approach of Mifsud et al. (2024), using structure-informed 3Di alignments combined with amino acid alignments in a partitioned maximum-likelihood analysis.
+
 1. **Structure to 3Di.** Predicted full-length SsFlalV1C glycoprotein structures were converted to 3Di sequences with `structureto3didescriptor` in Foldseek. The per-structure outputs were merged into a single table, from which 3Di and AA FASTA files were extracted.
 2. **Structure-informed MSA.** The 3Di sequences were aligned with a modified FAMSA (Deorowicz et al. 2016; Puente-Lelievre et al. 2023). Each 3Di character represents the structural state of one residue, so the alignment reflects structural homology.
-3. **Trimming.** The 3Di MSA was trimmed with trimAl at a gap threshold of 35% (`-gt 0.35`), following Mifsud et al. (2024).
+3. **Trimming.** The 3Di MSA was trimmed with trimAl at a gap threshold of 35% (`-gt 0.35`), following Mifsud et al. (2024) .
 4. **AA mapping.** AA sequences were projected onto the 3Di alignment with `aa_from_3di_alignment_nobiopy.py`. The same trimming mask was then applied to the AA alignment with `build_mask_and_apply.py`. The AA alignment was not aligned independently. This yields four MSAs: full 3Di, trimmed 3Di, full AA, and trimmed AA.
-5. **Model selection.** The best-fit model for each alignment was selected with ModelFinder (`-m TESTONLY`) in IQ-TREE 2 (Nguyen et al. 2015). The candidate set included standard AA models (Blosum62, Dayhoff, DCMut, JTT, JTTDCMut, LG, Poisson, PMB, WAG), the EX-series and EHO models, and the custom 3Di model, with `-mfreq FU,F` and `-mrate E,G,R`.
+5. **Model selection.** The best-fit model for each alignment was selected with ModelFinder (`-m TESTONLY`) in IQ-TREE 2 . The candidate set included standard AA models (Blosum62, Dayhoff, DCMut, JTT, JTTDCMut, LG, Poisson, PMB, WAG), the EX-series and EHO models, and the custom 3Di model, with `-mfreq FU,F` and `-mrate E,G,R`.
 6. **Concatenation and partitioning.** The trimmed 3Di and AA alignments were concatenated into one dataset. Each partition was assigned its own best-fit model.
 7. **Tree inference.** The partitioned tree was inferred in IQ-TREE 2 with 1000 ultrafast bootstrap replicates and 1000 SH-aLRT replicates.
-8. **Model comparison.** Single-alignment trees were inferred separately for the 3Di and AA data. Partition-wise log-likelihoods (`-wpl`) were calculated to compare the combined partitioned model with the single-alignment models. The combined model fit significantly better, and single-alignment trees showed evidence of long-branch attraction (LBA), so the combined 3Di + AA partitioned tree was selected as the final result.
+8. **Model comparison.** Single-alignment trees were inferred separately for the 3Di and AA data. Partition-wise log-likelihoods (`-wpl`) were calculated to compare the combined partitioned model with the single-alignment models. The combined model fit significantly better, and single-alignment trees showed evidence of long-branch attraction (LBA), so the combined 3Di + AA tree was selected as the final result.
 
 ## Requirements
 
